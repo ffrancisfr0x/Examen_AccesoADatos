@@ -1,30 +1,41 @@
 package main;
 
-import model.Mascota;
-import service.FicheroService;
+import config.DatabaseConfig;
+import model.FacturacionMascota;
+import model.Visita;
+import service.JDBCService;
 
+import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
-        FicheroService servicio = FicheroService.crear();
-        List<Mascota> mascotas = servicio.leerMascotas();
-        System.out.println("Mascotas cargadas en memoria: " + mascotas.size());
+        try {
+            JDBCService servicio = JDBCService.crear();
+            if (args.length == 5 && args[0].equals("registrarVisita")) {
+                int mascotaId = Integer.parseInt(args[1]);
+                LocalDate fecha = LocalDate.parse(args[2]);
+                String motivo = args[3];
+                BigDecimal importe = new BigDecimal(args[4]);
+                servicio.registrarVisita(mascotaId, new Visita(fecha, motivo, importe));
+                System.out.println("Visita registrada correctamente.");
+                return;
+            }
 
-        LocalDate fechaAgenda = LocalDate.of(2025, 1, 10);
-        List<String> agenda = servicio.generarAgenda(fechaAgenda);
-        for (String linea : agenda) {
-            System.out.println(linea);
-        }
+            int primeraImportacion = servicio.importarMascotas(Path.of("data", "mascotas.json"));
+            int segundaImportacion = servicio.importarMascotas(Path.of("data", "mascotas.json"));
+            System.out.println("Mascotas insertadas: " + primeraImportacion);
+            System.out.println("Mascotas insertadas en la segunda importación: " + segundaImportacion);
 
-        // Para 2026-04-12
-
-        LocalDate fechaAgenda2 = LocalDate.of(2026, 4, 12);
-        agenda = servicio.generarAgenda(fechaAgenda2);
-        for (String linea : agenda) {
-            System.out.println(linea);
+            for (FacturacionMascota facturacion : servicio.facturacionPorMascota()) {
+                System.out.println(facturacion.getMascotaId() + " - "
+                        + facturacion.getNombreMascota() + " - "
+                        + facturacion.getImporteTotal());
+            }
+        } finally {
+            DatabaseConfig.cerrar();
         }
     }
 }
