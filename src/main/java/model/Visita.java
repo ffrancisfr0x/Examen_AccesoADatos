@@ -5,6 +5,7 @@ import java.time.LocalDate;
 
 public class Visita {
 
+    private Integer id;
     private LocalDate fecha;
     private String motivo;
     private BigDecimal importe;
@@ -16,6 +17,14 @@ public class Visita {
         this.fecha = fecha;
         this.motivo = motivo;
         this.importe = importe;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public LocalDate getFecha() {
