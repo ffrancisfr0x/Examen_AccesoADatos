@@ -6,11 +6,13 @@ import java.util.List;
 
 public class Mascota {
 
+    private Integer id;
     private String nombre;
     private String especie;
     private LocalDate fechaNacimiento;
     private String nombreDueno;
     private String telefonoDueno;
+    private LocalDate ultimaVisita;
     private List<Visita> visitas = new ArrayList<>();
 
     public Mascota() {
@@ -24,6 +26,14 @@ public class Mascota {
         this.nombreDueno = nombreDueno;
         this.telefonoDueno = telefonoDueno;
         this.visitas = visitas;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getNombre() {
@@ -64,6 +74,14 @@ public class Mascota {
 
     public void setTelefonoDueno(String telefonoDueno) {
         this.telefonoDueno = telefonoDueno;
+    }
+
+    public LocalDate getUltimaVisita() {
+        return ultimaVisita;
+    }
+
+    public void setUltimaVisita(LocalDate ultimaVisita) {
+        this.ultimaVisita = ultimaVisita;
     }
 
     public List<Visita> getVisitas() {
