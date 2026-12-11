@@ -6,6 +6,7 @@ import dao.MascotaDAOJdbc;
 import dao.MascotaJsonDAO;
 import model.FacturacionMascota;
 import model.Mascota;
+import model.MascotaJson;
 import model.Visita;
 
 import java.nio.file.Path;
@@ -25,7 +26,10 @@ public class JDBCService {
 
     public int importarMascotas(Path rutaJson) {
         // 1. Leer el JSON  2. Importar las mascotas en una transacción.
-        List<Mascota> mascotas = new MascotaJsonDAO(rutaJson).leerMascotas();
+        List<MascotaJson> mascotasJson = new MascotaJsonDAO(rutaJson).leerMascotas();
+        List<Mascota> mascotas = mascotasJson.stream()
+                .map(MascotaJson::aEntidad)
+                .toList();
         return mascotaDAO.importarMascotas(mascotas);
     }
 
