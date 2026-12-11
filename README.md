@@ -4,9 +4,9 @@ Aplicación de consola para practicar persistencia de datos en Java. Las histori
 
 | Historias | Tecnología | Operaciones |
 |---|---|---|
-| HU1-HU2 | Ficheros JSON y texto | Leer mascotas y generar agendas |
-| HU3-HU5 | JDBC con MySQL | Importar mascotas, registrar visitas y consultar facturación |
-| HU6-HU9 | Hibernate con MySQL | Guardar mascota con visitas, consultar fichas, mover visitas y buscar visitas caras |
+| H1-H2 | Ficheros JSON y texto | Leer mascotas y generar agendas |
+| H3-H5 | JDBC con MySQL | Importar mascotas, registrar visitas y consultar facturación |
+| H6-H9 | Hibernate con MySQL | Guardar mascota con visitas, consultar fichas, mover visitas y buscar visitas caras |
 
 ## Requisitos
 
@@ -34,16 +34,13 @@ Para detener MySQL sin borrar los datos:
 docker compose down
 ```
 
-## Ejecutar las historias
+## Ejecutar la aplicación
 
-Los comandos siguientes se indican como argumentos de la configuración de ejecución de `main.Main`. Las fechas usan el formato `AAAA-MM-DD`; cuando un texto contiene espacios, escríbelo entre comillas.
+Ejecuta `main.Main` desde el IDE sin configurar argumentos. El programa recorre las historias **H1 a H9 en orden** y muestra cada resultado en la consola. Las fechas y los datos de ejemplo están definidos directamente en `Main`.
 
-### Ficheros y JDBC
+H1 lee el JSON; H2 genera la agenda del 12 de abril de 2026; H3 importa mascotas dos veces para mostrar que la segunda importación es idempotente; H4 registra una visita y prueba el caso de mascota inexistente; H5 muestra la facturación. H6 crea dos mascotas de ejemplo, H7 consulta sus fichas y un id inexistente, H8 mueve una visita y prueba un id erróneo, y H9 lista las visitas cuyo importe supera 40.
 
-- **Sin argumentos:** ejecuta HU1-HU9 en orden con datos de prueba, incluidos casos de error. Al repetir, se insertan nuevos datos de prueba para HU4 y HU6.
-- **HU4:** `registrarVisita <idMascota> <fecha> <motivo> <importe>`. Por ejemplo: `registrarVisita 1 2026-12-10 "Revisión general" 35.50`. También se ejecutan las otras historias del flujo principal.
-
-HU3 importa `data/mascotas.json` en MySQL y evita insertar una mascota duplicada por nombre y dueño. HU2 utiliza las visitas incluidas en ese JSON para generar las agendas en `data/agenda-<fecha>.txt`.
+Las fechas usan el formato `AAAA-MM-DD`. H3 importa `data/mascotas.json` en MySQL usando nombre y dueño para detectar duplicados. H2 utiliza las visitas de ese JSON para escribir la agenda en `data/agenda-2026-04-12.txt`.
 
 Para repetir la demostración automática desde una base de datos vacía, elimina también el volumen de Docker y vuelve a arrancar MySQL:
 
@@ -53,18 +50,6 @@ docker compose up -d
 ```
 
 `docker compose down -v` elimina permanentemente los datos guardados en el volumen local de MySQL.
-
-### Hibernate
-
-Se ejecuta una historia Hibernate cada vez:
-
-- **HU6:** `HU6 <nombre> <especie> <fechaNacimiento|-> <nombreDueno> <telefonoDueno|-> [<fechaVisita> <motivo> <importe>]...`
-
-  Guarda una mascota con cero o más visitas en una transacción. Usa `-` si no se proporciona la fecha de nacimiento o el teléfono. Ejemplo: `HU6 "Luna Nueva" Perro 2021-04-12 "Ana López" 600111222 2026-12-10 "Vacunación anual" 35.50`
-
-- **HU7:** `HU7 <idMascota>`. Muestra los datos de la mascota y sus visitas.
-- **HU8:** `HU8 <idVisita> <idMascotaDestino>`. Cambia una visita a la mascota indicada conservando fecha, motivo e importe.
-- **HU9:** `HU9 <importeMinimo>`. Lista las visitas que superan el importe indicado, ordenadas de mayor a menor, con el nombre de la mascota y su dueño.
 
 ## JSON y entidades
 
