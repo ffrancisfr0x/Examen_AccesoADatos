@@ -1,0 +1,14 @@
+{
+  "nombre": "Luna",
+  "especie": "Perro",
+  "fechaNacimiento": "2019-04-12",
+  "nombreDueno": "Marta Ruiz",
+  "telefonoDueno": "600111222",
+  "visitas": [
+    {
+      "fecha": "2025-01-10",
+      "motivo": "Vacunacion",
+      "importe": 35.50
+    }
+  ]
+}
