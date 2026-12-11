@@ -3,10 +3,13 @@ package service;
 import dao.MascotaDAO;
 import dao.MascotaJsonDAO;
 import model.Mascota;
+import model.Visita;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.time.LocalDate;
 
 public class FicheroService {
 
@@ -21,8 +24,26 @@ public class FicheroService {
         return new FicheroService(new MascotaJsonDAO(Path.of("data", "mascotas.json")));
     }
 
-    public List<Mascota> cargarMascotas() {
-        mascotas = mascotaDAO.cargarMascotas();
+    public List<Mascota> leerMascotas() {
+        mascotas = mascotaDAO.leerMascotas();
         return mascotas;
+    }
+
+    public void generarAgenda(LocalDate fecha) {
+        List<Mascota> mascotasOrdenadas = new ArrayList<>(mascotas);
+        mascotasOrdenadas.sort(Comparator.comparing(
+                Mascota::getNombre,
+                Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+
+        List<String> lineasAgenda = new ArrayList<>();
+        for (Mascota mascota : mascotasOrdenadas) {
+            for (Visita visita : mascota.getVisitas()) {
+                if (fecha.equals(visita.getFecha())) {
+                    lineasAgenda.add("Mascota: " + mascota.getNombre() + " - Motivo: " + visita.getMotivo());
+                }
+            }
+        }
+
+        mascotaDAO.guardarAgenda(fecha, lineasAgenda);
     }
 }
