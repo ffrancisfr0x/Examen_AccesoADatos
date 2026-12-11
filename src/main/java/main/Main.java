@@ -1,20 +1,29 @@
 package main;
 
 import config.DatabaseConfig;
+import config.SessionFactoryProvider;
 import model.FacturacionMascota;
 import model.Mascota;
 import model.Visita;
+import model.VisitaCara;
 import service.FicheroService;
+import service.HibernateService;
 import service.JDBCService;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].matches("HU[6-9]")) {
+            ejecutarHistoriaHibernate(args);
+            return;
+        }
+
         try {
             System.out.println("==== HU1 ====");
             FicheroService ficheroService = FicheroService.crear();
@@ -59,6 +68,86 @@ public class Main {
     private static void imprimirAgenda(List<String> agenda) {
         for (String linea : agenda) {
             System.out.println(linea);
+        }
+    }
+
+    private static void ejecutarHistoriaHibernate(String[] args) {
+        try {
+            HibernateService servicio = HibernateService.crear();
+            switch (args[0]) {
+                case "HU6" -> {
+                    if (args.length < 6 || (args.length - 6) % 3 != 0) {
+                        throw new IllegalArgumentException(
+                                "Uso: HU6 <nombre> <especie> <fechaNacimiento|-> <nombreDueno> "
+                                        + "<telefonoDueno|-> [<fechaVisita> <motivo> <importe>]...");
+                    }
+
+                    List<Visita> visitas = new ArrayList<>();
+                    for (int i = 6; i < args.length; i += 3) {
+                        visitas.add(new Visita(
+                                LocalDate.parse(args[i]),
+                                args[i + 1],
+                                new BigDecimal(args[i + 2])));
+                    }
+
+                    LocalDate fechaNacimiento = args[3].equals("-")
+                            ? null
+                            : LocalDate.parse(args[3]);
+                    String telefonoDueno = args[5].equals("-") ? null : args[5];
+                    Mascota mascota = servicio.guardarMascotaConVisitas(
+                            args[1], args[2], fechaNacimiento, args[4], telefonoDueno, visitas);
+
+                    System.out.println("==== HU6 ====");
+                    System.out.println("Mascota guardada con id " + mascota.getId());
+                    for (Visita visita : mascota.getVisitas()) {
+                        System.out.println("Visita guardada con id " + visita.getId());
+                    }
+                }
+                case "HU7" -> {
+                    if (args.length != 2) {
+                        throw new IllegalArgumentException("Uso: HU7 <idMascota>");
+                    }
+                    Mascota mascota = servicio.buscarFichaCompleta(Integer.parseInt(args[1]));
+                    System.out.println("==== HU7 ====");
+                    System.out.println("Mascota: " + mascota.getNombre());
+                    System.out.println("Especie: " + mascota.getEspecie());
+                    System.out.println("Fecha de nacimiento: " + mascota.getFechaNacimiento());
+                    System.out.println("Dueño: " + mascota.getNombreDueno());
+                    System.out.println("Teléfono del dueño: " + mascota.getTelefonoDueno());
+                    System.out.println("Última visita: " + mascota.getUltimaVisita());
+                    for (Visita visita : mascota.getVisitas()) {
+                        System.out.println(visita.getFecha() + " - "
+                                + visita.getMotivo() + " - " + visita.getImporte());
+                    }
+                }
+                case "HU8" -> {
+                    if (args.length != 3) {
+                        throw new IllegalArgumentException("Uso: HU8 <idVisita> <idMascotaDestino>");
+                    }
+                    servicio.moverVisita(Integer.parseInt(args[1]), Integer.parseInt(args[2]));
+                    System.out.println("==== HU8 ====");
+                    System.out.println("Visita movida correctamente.");
+                }
+                case "HU9" -> {
+                    if (args.length != 2) {
+                        throw new IllegalArgumentException("Uso: HU9 <importeMinimo>");
+                    }
+                    List<VisitaCara> visitas = servicio.visitasCaras(new BigDecimal(args[1]));
+                    System.out.println("==== HU9 ====");
+                    for (VisitaCara visita : visitas) {
+                        System.out.println(visita.fecha() + " - " + visita.motivo() + " - "
+                                + visita.importe() + " - " + visita.nombreMascota()
+                                + " - " + visita.nombreDueno());
+                    }
+                }
+                default -> throw new IllegalArgumentException("Historia Hibernate no válida: " + args[0]);
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.out.println("Error de datos: " + e.getMessage());
+        } finally {
+            SessionFactoryProvider.cerrar();
         }
     }
 }
