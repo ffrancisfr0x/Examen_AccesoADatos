@@ -1,11 +1,11 @@
 package main;
 
-import config.DatabaseConfig;
+import config.SessionFactoryProvider;
 import model.FacturacionMascota;
 import model.Mascota;
 import model.Visita;
 import service.FicheroService;
-import service.JDBCService;
+import service.HibernateService;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -27,7 +27,7 @@ public class Main {
             agenda = ficheroService.generarAgenda(LocalDate.of(2026, 4, 12));
             imprimirAgenda(agenda);
 
-            JDBCService servicio = JDBCService.crear();
+            HibernateService servicio = HibernateService.crear();
 
             System.out.println("\n==== HU3 ====");
             int primeraImportacion = servicio.importarMascotas(Path.of("data", "mascotas.json"));
@@ -52,7 +52,7 @@ public class Main {
                         + facturacion.getImporteTotal());
             }
         } finally {
-            DatabaseConfig.cerrar();
+            SessionFactoryProvider.cerrar();
         }
     }
 
