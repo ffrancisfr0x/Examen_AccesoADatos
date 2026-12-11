@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import model.Mascota;
+import model.MascotaJson;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -27,12 +27,12 @@ public class MascotaJsonDAO implements MascotaDAO {
     }
 
     @Override
-    public List<Mascota> leerMascotas() {
+    public List<MascotaJson> leerMascotas() {
         if (!Files.exists(ruta)) {
             return new ArrayList<>();
         }
         try {
-            return mapper.readValue(ruta.toFile(), new TypeReference<List<Mascota>>() { });
+            return mapper.readValue(ruta.toFile(), new TypeReference<List<MascotaJson>>() { });
         } catch (IOException e) {
             throw new PersistenciaException("No se pudo leer " + ruta, e);
         }

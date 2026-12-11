@@ -3,6 +3,7 @@ package service;
 import dao.MascotaDAO;
 import dao.MascotaJsonDAO;
 import model.Mascota;
+import model.MascotaJson;
 import model.Visita;
 
 import java.nio.file.Path;
@@ -25,7 +26,10 @@ public class FicheroService {
     }
 
     public List<Mascota> leerMascotas() {
-        mascotas = mascotaDAO.leerMascotas();
+        List<MascotaJson> mascotasJson = mascotaDAO.leerMascotas();
+        mascotas = mascotasJson.stream()
+                .map(MascotaJson::aEntidad)
+                .toList();
         return mascotas;
     }
 
