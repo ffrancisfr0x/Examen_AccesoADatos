@@ -19,18 +19,13 @@ public class MascotaRepositoryHibernate implements MascotaRepository {
 
     @Override
     public Mascota guardarMascotaConVisitas(Mascota mascota) {
-        sessionFactory.inTransaction(session -> {
-            session.persist(mascota);
-            for (Visita visita : mascota.getVisitas()) {
-                visita.setMascota(mascota);
-                session.persist(visita);
-            }
-        });
+        sessionFactory.inTransaction(session -> session.persist(mascota));
         return mascota;
     }
 
     @Override
     public Optional<Mascota> buscarFichaCompleta(int mascotaId) {
+        // Las visitas se usan fuera de esta sesión; left join también incluye mascotas sin visitas.
         return sessionFactory.fromSession(session -> session.createSelectionQuery(
                         "select distinct m from Mascota m left join fetch m.visitas where m.id = :id",
                         Mascota.class)
@@ -55,21 +50,13 @@ public class MascotaRepositoryHibernate implements MascotaRepository {
 
     @Override
     public List<VisitaCara> visitasCaras(BigDecimal importeMinimo) {
-        List<Object[]> filas = sessionFactory.fromSession(session -> session.createSelectionQuery(
-                        "select v.fecha, v.motivo, v.importe, v.mascota.nombre, v.mascota.nombreDueno "
-                                + "from Visita v where v.importe > :importeMinimo "
+        return sessionFactory.fromSession(session -> session.createSelectionQuery(
+                        "select new model.VisitaCara(v.fecha, v.motivo, v.importe, m.nombre, m.nombreDueno) "
+                                + "from Visita v join v.mascota m "
+                                + "where v.importe > :importeMinimo "
                                 + "order by v.importe desc",
-                        Object[].class)
+                        VisitaCara.class)
                 .setParameter("importeMinimo", importeMinimo)
                 .getResultList());
-
-        return filas.stream()
-                .map(fila -> new VisitaCara(
-                        (java.time.LocalDate) fila[0],
-                        (String) fila[1],
-                        (BigDecimal) fila[2],
-                        (String) fila[3],
-                        (String) fila[4]))
-                .toList();
     }
 }

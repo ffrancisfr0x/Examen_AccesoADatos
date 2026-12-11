@@ -1,11 +1,13 @@
 package model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import java.time.LocalDate;
@@ -38,7 +40,8 @@ public class Mascota {
     @Column(name = "ultima_visita")
     private LocalDate ultimaVisita;
 
-    @OneToMany(mappedBy = "mascota")
+    @OneToMany(mappedBy = "mascota", cascade = CascadeType.PERSIST)
+    @OrderBy("fecha")
     private List<Visita> visitas = new ArrayList<>();
 
     public Mascota() {
@@ -51,7 +54,16 @@ public class Mascota {
         this.fechaNacimiento = fechaNacimiento;
         this.nombreDueno = nombreDueno;
         this.telefonoDueno = telefonoDueno;
-        this.visitas = visitas;
+        if (visitas != null) {
+            for (Visita visita : visitas) {
+                addVisita(visita);
+            }
+        }
+    }
+
+    public void addVisita(Visita visita) {
+        visitas.add(visita);
+        visita.setMascota(this);
     }
 
     public Integer getId() {

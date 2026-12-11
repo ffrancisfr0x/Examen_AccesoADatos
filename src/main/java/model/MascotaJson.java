@@ -30,11 +30,6 @@ public record MascotaJson(
                 telefonoDueno,
                 visitasEntidad);
         mascota.setUltimaVisita(ultimaVisita);
-
-        for (Visita visita : visitasEntidad) {
-            visita.setMascota(mascota);
-        }
-
         return mascota;
     }
 }
