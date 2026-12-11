@@ -85,20 +85,20 @@ public class MascotaDAOJdbc implements MascotaJdbcDAO {
         try (Connection conexion = dataSource.getConnection()) {
             conexion.setAutoCommit(false);
             try {
+                try (PreparedStatement sentencia = conexion.prepareStatement(sqlMascota)) {
+                    sentencia.setDate(1, Date.valueOf(visita.getFecha()));
+                    sentencia.setInt(2, mascotaId);
+                    if (sentencia.executeUpdate() == 0) {
+                        throw new IllegalStateException("No existe la mascota con id " + mascotaId);
+                    }
+                }
+
                 try (PreparedStatement sentencia = conexion.prepareStatement(sqlVisita)) {
                     sentencia.setDate(1, Date.valueOf(visita.getFecha()));
                     sentencia.setString(2, visita.getMotivo());
                     sentencia.setBigDecimal(3, visita.getImporte());
                     sentencia.setInt(4, mascotaId);
                     sentencia.executeUpdate();
-                }
-
-                try (PreparedStatement sentencia = conexion.prepareStatement(sqlMascota)) {
-                    sentencia.setDate(1, Date.valueOf(visita.getFecha()));
-                    sentencia.setInt(2, mascotaId);
-                    if (sentencia.executeUpdate() == 0) {
-                        throw new SQLException("No existe la mascota con id " + mascotaId);
-                    }
                 }
 
                 conexion.commit();
