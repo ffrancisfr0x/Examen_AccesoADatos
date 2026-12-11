@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: veterinaria
+      MYSQL_USER: dam
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dam}
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./data/veterinaria.sql:/docker-entrypoint-initdb.d/01-veterinaria.sql:ro
+      - veterinaria_datos:/var/lib/mysql
+
+volumes:
+  veterinaria_datos:
