@@ -40,10 +40,19 @@ Los comandos siguientes se indican como argumentos de la configuración de ejecu
 
 ### Ficheros y JDBC
 
-- **Sin argumentos:** ejecuta HU1, HU2, HU3 y HU5. HU2 genera las agendas para las fechas definidas en `Main`.
+- **Sin argumentos:** ejecuta HU1-HU9 en orden con datos de prueba, incluidos casos de error. Al repetir, se insertan nuevos datos de prueba para HU4 y HU6.
 - **HU4:** `registrarVisita <idMascota> <fecha> <motivo> <importe>`. Por ejemplo: `registrarVisita 1 2026-12-10 "Revisión general" 35.50`. También se ejecutan las otras historias del flujo principal.
 
 HU3 importa `data/mascotas.json` en MySQL y evita insertar una mascota duplicada por nombre y dueño. HU2 utiliza las visitas incluidas en ese JSON para generar las agendas en `data/agenda-<fecha>.txt`.
+
+Para repetir la demostración automática desde una base de datos vacía, elimina también el volumen de Docker y vuelve a arrancar MySQL:
+
+```powershell
+docker compose down -v
+docker compose up -d
+```
+
+`docker compose down -v` elimina permanentemente los datos guardados en el volumen local de MySQL.
 
 ### Hibernate
 
