@@ -14,7 +14,17 @@ public class Main {
         System.out.println("Mascotas cargadas en memoria: " + mascotas.size());
 
         LocalDate fechaAgenda = LocalDate.of(2025, 1, 10);
-        servicio.generarAgenda(fechaAgenda);
-        System.out.println("Agenda guardada para " + fechaAgenda);
+        List<String> agenda = servicio.generarAgenda(fechaAgenda);
+        for (String linea : agenda) {
+            System.out.println(linea);
+        }
+
+        // Para 2026-04-12
+
+        LocalDate fechaAgenda2 = LocalDate.of(2026, 4, 12);
+        agenda = servicio.generarAgenda(fechaAgenda2);
+        for (String linea : agenda) {
+            System.out.println(linea);
+        }
     }
 }
