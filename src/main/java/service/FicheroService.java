@@ -29,21 +29,29 @@ public class FicheroService {
         return mascotas;
     }
 
-    public void generarAgenda(LocalDate fecha) {
+    public List<String> generarAgenda(LocalDate fecha) {
         List<Mascota> mascotasOrdenadas = new ArrayList<>(mascotas);
         mascotasOrdenadas.sort(Comparator.comparing(
                 Mascota::getNombre,
                 Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
 
         List<String> lineasAgenda = new ArrayList<>();
+        lineasAgenda.add("AGENDA DEL " + fecha);
+        lineasAgenda.add("================");
+
+        int totalVisitas = 0;
         for (Mascota mascota : mascotasOrdenadas) {
             for (Visita visita : mascota.getVisitas()) {
                 if (fecha.equals(visita.getFecha())) {
-                    lineasAgenda.add("Mascota: " + mascota.getNombre() + " - Motivo: " + visita.getMotivo());
+                    lineasAgenda.add(mascota.getNombre() + " - " + visita.getMotivo());
+                    totalVisitas++;
                 }
             }
         }
 
+        lineasAgenda.add("");
+        lineasAgenda.add("Total de visitas: " + totalVisitas);
         mascotaDAO.guardarAgenda(fecha, lineasAgenda);
+        return lineasAgenda;
     }
 }
