@@ -14,7 +14,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jackson.version>2.18.2</jackson.version>
         <mysql.version>9.1.0</mysql.version>
-        <hikaricp.version>6.2.1</hikaricp.version>
         <hibernate.version>7.4.13.Final</hibernate.version>
     </properties>
 
@@ -33,11 +32,6 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.zaxxer</groupId>
-            <artifactId>HikariCP</artifactId>
-            <version>${hikaricp.version}</version>
         </dependency>
         <dependency>
             <groupId>org.hibernate.orm</groupId>
